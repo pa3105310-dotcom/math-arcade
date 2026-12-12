@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Math Arcade: Power &amp; Root</title>
+<style>
+  :root {
+    --bg: #0c1021;
+    --card: #161c36;
+    --card-2: #1f274a;
+    --accent: #38bdf8;
+    --accent-2: #facc15;
+    --ok: #22c55e;
+    --err: #ef4444;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top, #1b254f 0%, var(--bg) 65%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .app {
+    width: 100%;
+    max-width: 480px;
+    background: var(--card);
+    border: 2px solid #2e3a6e;
+    border-radius: 20px;
+    padding: 24px 20px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    text-align: center;
+  }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--accent-2);
+    background: rgba(250, 204, 21, 0.12);
+    border: 1px solid rgba(250, 204, 21, 0.4);
+    border-radius: 999px;
+    padding: 5px 12px;
+    margin-bottom: 10px;
+  }
+  .sub-meta {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    margin-bottom: 12px;
+  }
+  .mascot {
+    font-size: 52px;
+    line-height: 1.1;
+    margin: 6px 0 8px;
+  }
+  h1 {
+    font-size: 28px;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  h2 {
+    font-size: 22px;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  p.lead {
+    font-size: 14px;
+    line-height: 1.5;
+    color: #cbd5e1;
+    margin-bottom: 20px;
+  }
+  .btn {
+    width: 100%;
+    border: none;
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: transform 0.08s ease, opacity 0.15s ease;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary {
+    background: linear-gradient(135deg, #38bdf8, #2563eb);
+    color: #ffffff;
+  }
+  .btn-secondary {
+    background: var(--card-2);
+    color: var(--text);
+    border: 1px solid #384682;
+  }
+  .btn-sm {
+    width: auto;
+    padding: 8px 12px;
+    font-size: 12px;
+    border-radius: 10px;
+  }
+  .pills {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 16px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #e2e8f0;
+  }
+  .pills span {
+    flex: 1;
+    background: var(--card-2);
+    border: 1px solid #2e3a6e;
+    border-radius: 10px;
+    padding: 8px 4px;
+  }
+  .top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    gap: 8px;
+  }
+  .level-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-top: 14px;
+    text-align: left;
+  }
+  .level-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: var(--card-2);
+    border: 1px solid #384682;
+    color: var(--text);
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .level-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .level-title { font-weight: 800; color: var(--accent-2); display: block; }
+  .level-desc { font-size: 12px; color: var(--muted); }
+  .hud {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    background: var(--card-2);
+    border: 1px solid #2e3a6e;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+  .progress-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+  }
+  .question-box {
+    background: #10162d;
+    border: 1px solid #324078;
+    border-radius: 16px;
+    padding: 24px 16px;
+    font-size: 26px;
+    font-weight: 800;
+    margin-bottom: 16px;
+    min-height: 92px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .opt-btn {
+    background: var(--card-2);
+    border: 2px solid #384682;
+    color: var(--text);
+    border-radius: 14px;
+    padding: 14px 10px;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .opt-btn.correct {
+    background: rgba(34, 197, 94, 0.22);
+    border-color: var(--ok);
+    color: #bbf7d0;
+  }
+  .opt-btn.wrong {
+    background: rgba(239, 68, 68, 0.22);
+    border-color: var(--err);
+    color: #fecaca;
+  }
+  .feedback {
+    min-height: 22px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .score-big {
+    font-size: 48px;
+    font-weight: 900;
+    color: var(--accent-2);
+    margin: 8px 0 12px;
+  }
+  .stat-row {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 18px;
+  }
+  .btn-row {
+    display: flex;
+    gap: 10px;
+  }
+  .footer-note {
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<main class="app">
+  <section id="screen-home" class="screen active">
+    <div class="badge">&#9889; MATH ARCADE</div>
+    <div class="sub-meta">KELAS 9 &bull; SMP</div>
+    <div class="mascot">&#128126;</div>
+    <div class="sub-meta">ARCADE LEARNING CHALLENGE</div>
+    <h1>POWER &amp; ROOT</h1>
+    <p class="lead">Taklukkan tantangan perpangkatan dan bentuk akar. Kumpulkan poin, buka level, dan jadi jago matematika!</p>
+    <button class="btn btn-primary" id="btn-start">&#9654; MULAI MAIN</button>
+    <div class="pills">
+      <span>&#11088; 5 LEVEL</span>
+      <span>&#10084; 3 NYAWA</span>
+      <span>&#9201; 30 DETIK</span>
+    </div>
+  </section>
+
+  <section id="screen-levels" class="screen">
+    <div class="top-row">
+      <button class="btn btn-secondary btn-sm" id="btn-home">&larr; KEMBALI</button>
+      <div class="badge" style="margin:0;">PILIH TANTANGAN</div>
+    </div>
+    <h2>SELECT LEVEL</h2>
+    <p class="lead" style="margin-bottom:10px;">Selesaikan level sebelumnya untuk membuka tantangan berikutnya.</p>
+    <div class="level-grid" id="level-grid"></div>
+  </section>
+
+  <section id="screen-game" class="screen">
+    <div class="top-row">
+      <button class="btn btn-secondary btn-sm" id="btn-back-levels">&larr; KEMBALI</button>
+      <span id="hud-level" style="font-size:13px;font-weight:800;color:var(--accent-2);">LEVEL 1</span>
+    </div>
+    <div class="hud">
+      <span>&#11088; <span id="hud-score">0</span></span>
+      <span id="hud-lives">&#10084; &#10084; &#10084;</span>
+      <span>&#9201; <span id="hud-timer">30</span></span>
+    </div>
+    <div class="progress-label" id="hud-progress">SOAL 1 / 10</div>
+    <div class="question-box" id="question-text">2<sup>3</sup> = ?</div>
+    <div class="options" id="options-box"></div>
+    <div class="feedback" id="feedback-text"></div>
+    <button class="btn btn-primary" id="btn-next" style="display:none;">LANJUT &rarr;</button>
+  </section>
+
+  <section id="screen-result" class="screen">
+    <div class="mascot">&#127942;</div>
+    <div class="sub-meta">HASIL TANTANGAN</div>
+    <h1 id="result-title">LEVEL SELESAI!</h1>
+    <div class="score-big" id="result-score">0</div>
+    <div class="stat-row">
+      <span>&#9989; Benar: <span id="result-correct">0</span></span>
+      <span>&#10060; Salah: <span id="result-wrong">0</span></span>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" id="btn-result-levels">PILIH LEVEL</button>
+      <button class="btn btn-primary" id="btn-retry">&#8635; COBA LAGI</button>
+    </div>
+    <p class="footer-note">Belajar sedikit demi sedikit, skor makin tinggi! &#10024;</p>
+  </section>
+</main>
+
+<script>
+(function () {
+  const LEVELS = [
+    {
+      name: "LEVEL 1",
+      desc: "Pangkat bulat positif dasar",
+      questions: [
+        { q: "2<sup>3</sup>", a: "8", o: ["6", "8", "9", "12"] },
+        { q: "3<sup>2</sup>", a: "9", o: ["6", "8", "9", "27"] },
+        { q: "5<sup>2</sup>", a: "25", o: ["10", "20", "25", "30"] },
+        { q: "4<sup>3</sup>", a: "64", o: ["12", "16", "48", "64"] },
+        { q: "10<sup>3</sup>", a: "1000", o: ["30", "100", "300", "1000"] },
+        { q: "7<sup>0</sup>", a: "1", o: ["0", "1", "7", "-1"] },
+        { q: "(-2)<sup>3</sup>", a: "-8", o: ["-8", "-6", "6", "8"] },
+        { q: "(-3)<sup>2</sup>", a: "9", o: ["-9", "-6", "6", "9"] },
+        { q: "6<sup>2</sup>", a: "36", o: ["12", "18", "36", "42"] },
+        { q: "2<sup>5</sup>", a: "32", o: ["10", "16", "25", "32"] }
+      ]
+    },
+    {
+      name: "LEVEL 2",
+      desc: "Sifat perkalian & pembagian pangkat",
+      questions: [
+        { q: "2<sup>2</sup> &times; 2<sup>3</sup>", a: "2<sup>5</sup>", o: ["2<sup>5</sup>", "2<sup>6</sup>", "4<sup>5</sup>", "4<sup>6</sup>"] },
+        { q: "3<sup>5</sup> &divide; 3<sup>2</sup>", a: "3<sup>3</sup>", o: ["3<sup>2</sup>", "3<sup>3</sup>", "3<sup>7</sup>", "1<sup>3</sup>"] },
+        { q: "(5<sup>2</sup>)<sup>3</sup>", a: "5<sup>6</sup>", o: ["5<sup>5</sup>", "5<sup>6</sup>", "5<sup>8</sup>", "10<sup>3</sup>"] },
+        { q: "7<sup>4</sup> &times; 7<sup>0</sup>", a: "7<sup>4</sup>", o: ["0", "1", "7<sup>4</sup>", "7<sup>5</sup>"] },
+        { q: "10<sup>6</sup> &divide; 10<sup>4</sup>", a: "100", o: ["10", "20", "100", "1000"] },
+        { q: "(2 &times; 3)<sup>2</sup>", a: "36", o: ["12", "18", "24", "36"] },
+        { q: "4<sup>5</sup> &divide; 4<sup>3</sup>", a: "16", o: ["4", "8", "16", "64"] },
+        { q: "(3<sup>2</sup>)<sup>2</sup>", a: "81", o: ["12", "27", "36", "81"] },
+        { q: "a<sup>3</sup> &times; a<sup>4</sup>", a: "a<sup>7</sup>", o: ["a<sup>7</sup>", "a<sup>12</sup>", "2a<sup>7</sup>", "a<sup>1</sup>"] },
+        { q: "b<sup>8</sup> &divide; b<sup>3</sup>", a: "b<sup>5</sup>", o: ["b<sup>5</sup>", "b<sup>11</sup>", "b<sup>24</sup>", "1"] }
+      ]
+    },
+    {
+      name: "LEVEL 3",
+      desc: "Pangkat negatif & pangkat pecahan",
+      questions: [
+        { q: "2<sup>-3</sup>", a: "1/8", o: ["-8", "-6", "1/6", "1/8"] },
+        { q: "5<sup>-2</sup>", a: "1/25", o: ["-25", "-10", "1/10", "1/25"] },
+        { q: "16<sup>1/2</sup>", a: "4", o: ["2", "4", "8", "32"] },
+        { q: "27<sup>1/3</sup>", a: "3", o: ["3", "6", "9", "81"] },
+        { q: "8<sup>2/3</sup>", a: "4", o: ["2", "4", "6", "16"] },
+        { q: "9<sup>3/2</sup>", a: "27", o: ["6", "18", "27", "81"] },
+        { q: "(1/3)<sup>-2</sup>", a: "9", o: ["-9", "-6", "1/9", "9"] },
+        { q: "32<sup>1/5</sup>", a: "2", o: ["2", "4", "5", "6"] },
+        { q: "4<sup>-1</sup> + 4<sup>-1</sup>", a: "1/2", o: ["1/8", "1/4", "1/2", "2"] },
+        { q: "100<sup>1/2</sup>", a: "10", o: ["5", "10", "20", "50"] }
+      ]
+    },
+    {
+      name: "LEVEL 4",
+      desc: "Menyederhanakan & operasi bentuk akar",
+      questions: [
+        { q: "&radic;49", a: "7", o: ["6", "7", "8", "9"] },
+        { q: "&radic;144", a: "12", o: ["11", "12", "13", "14"] },
+        { q: "&radic;18", a: "3&radic;2", o: ["2&radic;3", "3&radic;2", "6&radic;3", "9&radic;2"] },
+        { q: "&radic;50", a: "5&radic;2", o: ["2&radic;5", "5&radic;2", "10&radic;5", "25&radic;2"] },
+        { q: "3&radic;5 + 4&radic;5", a: "7&radic;5", o: ["7&radic;5", "7&radic;10", "12&radic;5", "12&radic;10"] },
+        { q: "9&radic;3 &minus; 4&radic;3", a: "5&radic;3", o: ["5", "5&radic;3", "13&radic;3", "5&radic;6"] },
+        { q: "&radic;3 &times; &radic;12", a: "6", o: ["4", "6", "&radic;15", "3&radic;4"] },
+        { q: "&radic;72 &divide; &radic;2", a: "6", o: ["4", "6", "9", "36"] },
+        { q: "&radic;27 + &radic;12", a: "5&radic;3", o: ["3&radic;5", "5&radic;3", "6&radic;3", "&radic;39"] },
+        { q: "2&radic;6 &times; 3&radic;6", a: "36", o: ["6&radic;6", "12", "30", "36"] }
+      ]
+    },
+    {
+      name: "LEVEL 5",
+      desc: "Rasionalisasi penyebut & tantangan campuran",
+      questions: [
+        { q: "6 / &radic;3", a: "2&radic;3", o: ["&radic;3", "2&radic;3", "3&radic;2", "6&radic;3"] },
+        { q: "10 / &radic;5", a: "2&radic;5", o: ["2&radic;5", "5&radic;2", "2", "5&radic;5"] },
+        { q: "8 / &radic;2", a: "4&radic;2", o: ["2&radic;2", "4", "4&radic;2", "8&radic;2"] },
+        { q: "12 / (2&radic;3)", a: "2&radic;3", o: ["&radic;3", "2&radic;3", "3&radic;3", "4&radic;3"] },
+        { q: "(&radic;5)<sup>2</sup> + 2<sup>3</sup>", a: "13", o: ["11", "13", "15", "33"] },
+        { q: "16<sup>3/4</sup>", a: "8", o: ["4", "6", "8", "12"] },
+        { q: "&radic;48 &minus; &radic;27", a: "&radic;3", o: ["&radic;3", "2&radic;3", "3&radic;3", "&radic;21"] },
+        { q: "2<sup>4</sup> &times; 2<sup>-2</sup>", a: "4", o: ["1/4", "2", "4", "64"] },
+        { q: "15 / &radic;5", a: "3&radic;5", o: ["3", "3&radic;5", "5&radic;3", "15&radic;5"] },
+        { q: "(&radic;8 &times; &radic;2)<sup>2</sup>", a: "16", o: ["4", "8", "16", "64"] }
+      ]
+    }
+  ];
+
+  let unlockedLevel = Number(localStorage.getItem("math_arcade_unlocked") || 1);
+  let currentLevelIdx = 0;
+  let qIdx = 0;
+  let score = 0;
+  let correctCount = 0;
+  let wrongCount = 0;
+  let lives = 3;
+  let timeLeft = 30;
+  let timerId = null;
+  let answered = false;
+
+  const screens = {
+    home: document.getElementById("screen-home"),
+    levels: document.getElementById("screen-levels"),
+    game: document.getElementById("screen-game"),
+    result: document.getElementById("screen-result")
+  };
+
+  function showScreen(name) {
+    stopTimer();
+    Object.values(screens).forEach(function (el) { el.classList.remove("active"); });
+    screens[name].classList.add("active");
+  }
+
+  function renderLevels() {
+    const grid = document.getElementById("level-grid");
+    grid.innerHTML = "";
+    LEVELS.forEach(function (lvl, idx) {
+      const num = idx + 1;
+      const locked = num > unlockedLevel;
+      const btn = document.createElement("button");
+      btn.className = "level-btn";
+      btn.disabled = locked;
+      btn.innerHTML =
+        '<div><span class="level-title">' + lvl.name + '</span>' +
+        '<span class="level-desc">' + lvl.desc + '</span></div>' +
+        '<span>' + (locked ? "&#128274;" : "&#9654;") + '</span>';
+      btn.addEventListener("click", function () { startLevel(idx); });
+      grid.appendChild(btn);
+    });
+  }
+
+  function stopTimer() {
+    if (timerId !== null) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+  }
+
+  function startTimer() {
+    stopTimer();
+    timeLeft = 30;
+    document.getElementById("hud-timer").textContent = String(timeLeft);
+    timerId = setInterval(function () {
+      timeLeft -= 1;
+      document.getElementById("hud-timer").textContent = String(timeLeft);
+      if (timeLeft <= 0) {
+        stopTimer();
+        handleTimeout();
+      }
+    }, 1000);
+  }
+
+  function updateHud() {
+    document.getElementById("hud-level").textContent = LEVELS[currentLevelIdx].name;
+    document.getElementById("hud-score").textContent = String(score);
+    const hearts = [];
+    for (let i = 0; i < 3; i += 1) {
+      hearts.push(i < lives ? "&#10084;" : "&#129293;");
+    }
+    document.getElementById("hud-lives").innerHTML = hearts.join(" ");
+    document.getElementById("hud-progress").textContent = "SOAL " + (qIdx + 1) + " / 10";
+  }
+
+  function startLevel(idx) {
+    currentLevelIdx = idx;
+    qIdx = 0;
+    score = 0;
+    correctCount = 0;
+    wrongCount = 0;
+    lives = 3;
+    showScreen("game");
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    answered = false;
+    updateHud();
+    const item = LEVELS[currentLevelIdx].questions[qIdx];
+    document.getElementById("question-text").innerHTML = item.q + " = ?";
+    const optBox = document.getElementById("options-box");
+    optBox.innerHTML = "";
+    document.getElementById("feedback-text").textContent = "";
+    document.getElementById("btn-next").style.display = "none";
+
+    item.o.forEach(function (choice) {
+      const btn = document.createElement("button");
+      btn.className = "opt-btn";
+      btn.innerHTML = choice;
+      btn.addEventListener("click", function () { pickAnswer(btn, choice, item.a); });
+      optBox.appendChild(btn);
+    });
+    startTimer();
+  }
+
+  function revealCorrect(correctAns) {
+    const buttons = document.querySelectorAll("#options-box .opt-btn");
+    buttons.forEach(function (b) {
+      b.disabled = true;
+      if (b.innerHTML === correctAns) {
+        b.classList.add("correct");
+      }
+    });
+  }
+
+  function pickAnswer(btn, chosen, correctAns) {
+    if (answered) return;
+    answered = true;
+    stopTimer();
+    const fb = document.getElementById("feedback-text");
+    if (chosen === correctAns) {
+      correctCount += 1;
+      score += 10 + Math.floor(timeLeft / 3);
+      btn.classList.add("correct");
+      fb.style.color = "#4ade80";
+      fb.textContent = "Benar! Kerja bagus!";
+    } else {
+      wrongCount += 1;
+      lives -= 1;
+      btn.classList.add("wrong");
+      fb.style.color = "#f87171";
+      fb.textContent = "Kurang tepat!";
+    }
+    revealCorrect(correctAns);
+    updateHud();
+    document.getElementById("btn-next").style.display = "block";
+  }
+
+  function handleTimeout() {
+    if (answered) return;
+    answered = true;
+    wrongCount += 1;
+    lives -= 1;
+    const item = LEVELS[currentLevelIdx].questions[qIdx];
+    revealCorrect(item.a);
+    const fb = document.getElementById("feedback-text");
+    fb.style.color = "#facc15";
+    fb.textContent = "Waktu habis!";
+    updateHud();
+    document.getElementById("btn-next").style.display = "block";
+  }
+
+  function finishLevel(cleared) {
+    showScreen("result");
+    document.getElementById("result-title").textContent = cleared ? "LEVEL SELESAI!" : "NYAWA HABIS!";
+    document.getElementById("result-score").textContent = String(score);
+    document.getElementById("result-correct").textContent = String(correctCount);
+    document.getElementById("result-wrong").textContent = String(wrongCount);
+    if (cleared && currentLevelIdx + 1 === unlockedLevel && unlockedLevel < LEVELS.length) {
+      unlockedLevel += 1;
+      localStorage.setItem("math_arcade_unlocked", String(unlockedLevel));
+    }
+  }
+
+  document.getElementById("btn-start").addEventListener("click", function () {
+    renderLevels();
+    showScreen("levels");
+  });
+  document.getElementById("btn-home").addEventListener("click", function () { showScreen("home"); });
+  document.getElementById("btn-back-levels").addEventListener("click", function () {
+    renderLevels();
+    showScreen("levels");
+  });
+  document.getElementById("btn-result-levels").addEventListener("click", function () {
+    renderLevels();
+    showScreen("levels");
+  });
+  document.getElementById("btn-retry").addEventListener("click", function () {
+    startLevel(currentLevelIdx);
+  });
+  document.getElementById("btn-next").addEventListener("click", function () {
+    if (lives <= 0) {
+      finishLevel(false);
+    } else if (qIdx + 1 >= 10) {
+      finishLevel(true);
+    } else {
+      qIdx += 1;
+      renderQuestion();
+    }
+  });
+})();
+</script>
+</body>
+</html>
